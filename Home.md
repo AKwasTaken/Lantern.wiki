@@ -29,7 +29,7 @@ cp "/Applications/Cloudflare WARP.app/Contents/Resources/warp-cli" ~/Downloads/
 cp /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist ~/Downloads/
 
 # Copy the cryptographic dynamic library
-cp "/Library/Application Support/Cloudflare/libaws_lc_fips_0_13_14_crypto.dylib" ~/Downloads/
+cp "/Applications/Cloudflare WARP.app/Contents/Resources/"libaws_*.dylib ~/Downloads/
 ```
 
 ---
