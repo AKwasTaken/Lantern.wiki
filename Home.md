@@ -19,17 +19,20 @@ brew install --cask cloudflare-warp
 Run these commands in Terminal to copy the executable binaries, dynamic libraries, and service configuration files into your Downloads directory.
 
 ```bash
+# Create a temporary directory
+mkdir -p ~/Downloads/warp-extract
+
 # Copy the background daemon binary
-cp "/Applications/Cloudflare WARP.app/Contents/Resources/CloudflareWARP" ~/Downloads/
+cp "/Applications/Cloudflare WARP.app/Contents/Resources/CloudflareWARP" ~/Downloads/warp-extract/
 
 # Copy the command line interface tool
-cp "/Applications/Cloudflare WARP.app/Contents/Resources/warp-cli" ~/Downloads/
+cp "/Applications/Cloudflare WARP.app/Contents/Resources/warp-cli" ~/Downloads/warp-extract/
 
 # Copy the launch daemon property list configuration
-cp /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist ~/Downloads/
+cp /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist ~/Downloads/warp-extract/
 
-# Copy the cryptographic dynamic library
-cp "/Applications/Cloudflare WARP.app/Contents/Resources/"libaws_*.dylib ~/Downloads/
+# Copy the cryptographic dynamic libraries
+cp "/Applications/Cloudflare WARP.app/Contents/Resources/"*.dylib ~/Downloads/warp-extract/
 ```
 
 ---
@@ -38,7 +41,7 @@ cp "/Applications/Cloudflare WARP.app/Contents/Resources/"libaws_*.dylib ~/Downl
 Remove the official Cloudflare WARP package using Homebrew to clear the application bundle from `/Applications`.
 
 ```bash
-brew uninstall cloudflare-warp
+brew uninstall --cask cloudflare-warp
 ```
 
 ---
@@ -47,16 +50,21 @@ brew uninstall cloudflare-warp
 Move the saved files from Downloads into their respective target system locations.
 
 ```bash
-# Move daemon binary and dynamic library to Application Support
+# Move daemon binary, CLI tool, and dynamic libraries to Application Support
 sudo mkdir -p "/Library/Application Support/Cloudflare"
-sudo mv ~/Downloads/CloudflareWARP "/Library/Application Support/Cloudflare/CloudflareWARP"
-sudo mv ~/Downloads/libaws_lc_fips_0_13_14_crypto.dylib "/Library/Application Support/Cloudflare/libaws_lc_fips_0_13_14_crypto.dylib"
+sudo mkdir -p /usr/local/bin
+sudo mv ~/Downloads/warp-extract/CloudflareWARP "/Library/Application Support/Cloudflare/CloudflareWARP"
+sudo mv ~/Downloads/warp-extract/warp-cli "/Library/Application Support/Cloudflare/warp-cli"
+sudo mv ~/Downloads/warp-extract/*.dylib "/Library/Application Support/Cloudflare/"
 
-# Move warp-cli tool to local bin directory
-sudo mv ~/Downloads/warp-cli /usr/local/bin/warp-cli
+# Symlink warp-cli tool to local bin directory
+sudo ln -sf "/Library/Application Support/Cloudflare/warp-cli" /usr/local/bin/warp-cli
 
 # Move LaunchDaemon configuration file
-sudo mv ~/Downloads/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist
+sudo mv ~/Downloads/warp-extract/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist
+
+# Remove temporary directory
+rm -rf ~/Downloads/warp-extract
 ```
 
 ---
@@ -85,9 +93,10 @@ Set correct root ownership and executable flags on all files, then bootstrap the
 sudo chown root:wheel /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist
 sudo chmod 644 /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist
 
-# Grant read and execute permissions to the Application Support directory
+# Set root ownership and grant read and execute permissions to the Application Support directory
+sudo chown -R root:wheel "/Library/Application Support/Cloudflare"
 sudo chmod -R 755 "/Library/Application Support/Cloudflare"
-sudo chmod +x /usr/local/bin/warp-cli
+sudo chmod 644 "/Library/Application Support/Cloudflare/"*.dylib
 
 # Unregister any existing service instance
 sudo launchctl bootout system/com.cloudflare.1dot1dot1dot1.macos.warp.daemon 2>/dev/null
@@ -101,12 +110,12 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/com.cloudflare.1dot1dot1d
 ## Step 6: Register Device and Verify Operation
 Generate a device identity on the Cloudflare network and check daemon connectivity.
 1. Register the client device: 
-```
+```bash
 warp-cli registration new
 ```
 
 2. Verify service status: 
-```
+```bash
 warp-cli status
 ```
 
