@@ -78,6 +78,9 @@ Open `/Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plis
 ```bash
 # For example, you can use nano to edit the file.
 sudo nano /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist
+
+# Or you can use textEdit to open it. (Might have permission issues, and if so, go with nano.)
+sudo open -a TextEdit /Library/LaunchDaemons/com.cloudflare.1dot1dot1dot1.macos.warp.daemon.plist
 ```
 
 Locate the ProgramArguments key array and update the binary path string:
