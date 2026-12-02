@@ -1,5 +1,8 @@
 This process extracts the Cloudflare WARP background daemon and command line tools to run as a standalone system service without keeping the official graphical interface application installed. Running the service headlessly reduces system memory overhead and eliminates the official menu bar app while retaining full network tunneling functionality through CLI commands or third party frontends. The primary advantage is a minimal background footprint. The main disadvantage is that official updates to Cloudflare WARP will not automatically apply to these extracted components, requiring manual file replacement when updates occur.
 
+
+> **Note:** Extracted binaries will not auto-update. To update Cloudflare WARP later, reinstall the official app and repeat Steps 1–5.
+
 ---
 
 ## Step 0: Install Cloudflare-Warp if you haven't already
