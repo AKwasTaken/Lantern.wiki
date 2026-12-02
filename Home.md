@@ -10,7 +10,7 @@ Install it via the official installer or via homebrew (recommended).
 brew update
 
 # Install warp
-brew install --cast cloudflare-warp
+brew install --cask cloudflare-warp
 ```
 
 ---
